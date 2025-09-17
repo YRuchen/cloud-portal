@@ -1,0 +1,14 @@
+html,
+body {
+  height: 100%;
+  width: 100%;
+  overflow: visible;
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  font-family: 'PingFang SC', /* 苹果设备 */ 'Segoe UI', /* Windows */ 'Microsoft YaHei', /* 微软雅黑 */ sans-serif; /* 通用无衬线 */
+
+  font-weight: 500;
+  background: #f0f2f5;
+}
