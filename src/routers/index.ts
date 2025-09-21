@@ -19,7 +19,8 @@ export const basicRoutes: IRouteRecordRaw[] = [
   },
   {
     path: '/observable/:pathMatch(.*)*',
-    microApp: MicroApp.OBSERVABLE,
+    component: Layout, // TODO: 测试用，后续改回microApp
+    // microApp: MicroApp.OBSERVABLE,
   },
   notFoundRouter,
 ]

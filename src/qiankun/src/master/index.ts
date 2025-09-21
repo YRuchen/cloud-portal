@@ -1,11 +1,18 @@
+/**
+ * @description: 基座两处主要配置
+ *  1: 在需要的时机调用start注册子应用
+ *  2: 在vite.config.ts中通过generateMicroAppProxy方法配置proxy代理，将子应用的请求转发至子应用，走子应用自身的proxy
+ *  -
+ *  注意：自身的port不要和子应用重复
+ */
 import { ref } from 'vue'
-import { initGlobalState, registerMicroApps, start as startQiankun } from 'qiankun'
+import { initGlobalState as initGlobalStateQiankun, registerMicroApps as registerMicroAppsQiankun, start as startQiankun } from 'qiankun'
 import MicroApp from './microApp'
 import { MICRO_APP_CONTAINER_KEY, MICRO_APP_PATH_MATCH } from './constants'
 
 import type { App } from 'vue'
+import type { MicroAppStateActions, OnGlobalStateChangeCallback } from 'qiankun'
 import type { RouteRecordRaw } from 'vue-router'
-import type { ICommonObj } from '../interfaces'
 import type { IRouteRecordRaw } from '../interfaces'
 import type { 
   IStartParams, 
@@ -15,11 +22,23 @@ import type {
   IMicroAppConfig,
 } from './interfaces'
 
+/** 单例存储 */
+let masterConfigCache: IUseMasterRes | null = null
+
 export { default as MicroApp } from './microApp'
 /** 初始化基座 */
 export const useMaster = (): IUseMasterRes => {
+  if (masterConfigCache) {
+    return masterConfigCache
+  }
+  /** 全局数据 */
+  const globalState = ref({})
   /** 全局数据的操作集 */
-  const actions = ref<ICommonObj>({})
+  const actions = ref<MicroAppStateActions>({
+    onGlobalStateChange: (callback: OnGlobalStateChangeCallback, fireImmediately?: boolean) => {},
+    setGlobalState: (state: Record<string, any>) => true,
+    offGlobalStateChange: () => true,
+  })
   /** 子应用路由配置表 */
   const microAppRoutes = ref<IRoutes[]>([])
   /** 生成子应用占位路由 */
@@ -46,6 +65,18 @@ export const useMaster = (): IUseMasterRes => {
       app.use(router)
     }
   }
+  /** 初始化全局数据 */
+  const initGlobalState = (initialGlobalState: Record<string, any> | undefined) => {
+    actions.value = initGlobalStateQiankun(initialGlobalState) // 1: 初始化全局数据
+    actions.value?.onGlobalStateChange((state: any) => {
+      globalState.value = state
+    }, true) // 2: 实时更新state
+  }
+  /** 注册子应用 */
+  const registerMicroApps = (microAppConfigs: IMicroAppConfig[] = []) => {
+    const result = generateMicroApps(microAppConfigs) // 1: 生成子应用配置表
+    registerMicroAppsQiankun(result) // 2: 注册子应用
+  }
   // 生成子应用配置表
   const generateMicroApps = (microAppConfigs: IMicroAppConfig[] = []) => microAppConfigs.map(v => ({ ...v, container: `#${MICRO_APP_CONTAINER_KEY}` }))
   /** 注册子应用 */
@@ -55,16 +86,18 @@ export const useMaster = (): IUseMasterRes => {
     routerConfig,
     initApp,
   }: IStartParams) => {
-    actions.value = initGlobalState(initialGlobalState)
-    const result = generateMicroApps(microAppConfigs)
-    const registerRouter = injectMicroAppRoutes(routerConfig)
-    await initApp(registerRouter)
-    registerMicroApps(result)
-    startQiankun()
+    initGlobalState(initialGlobalState) // 1: 初始化全局数据
+    const registerRouter = injectMicroAppRoutes(routerConfig) // 2: 将MicroApp组件注入子应用路由
+    await initApp(registerRouter) // 3: 初始化vue项目
+    registerMicroApps(microAppConfigs) // 4: 注册子应用
+    startQiankun() // 5: 开启qiankun
   }
-  return {
+
+  masterConfigCache = {
     start,
     actions,
+    globalState,
     microAppRoutes,
   }
+  return masterConfigCache
 }

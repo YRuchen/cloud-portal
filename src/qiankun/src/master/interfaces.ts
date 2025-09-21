@@ -1,6 +1,6 @@
 import type { Component, Ref, App } from 'vue'
 import type { Router, RouterOptions, RouterHistory } from 'vue-router'
-import type { RegistrableApp } from 'qiankun'
+import type { RegistrableApp, MicroAppStateActions } from 'qiankun'
 import type { IRouteRecordRaw } from '../interfaces'
 import type { ICommonObj } from '../interfaces'
 
@@ -50,7 +50,9 @@ export interface IUseMasterRes {
   /** 注册子应用 */
   start: (p: IStartParams) => void
   /** 全局数据的操作集 */
-  actions: Ref<ICommonObj>
+  actions: Ref<MicroAppStateActions>
+  /** 全局数据 */
+  globalState: Ref<any>
   /** 子应用占位路由 */
   microAppRoutes: Ref<IRoutes[]>
 }
