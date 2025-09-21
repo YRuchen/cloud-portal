@@ -9,23 +9,20 @@ export enum MicroApp {
 }
 
 /** 子应用配置map */
-export const microAppConfigs = [
+export const getMicroAppConfigs = (env: Record<string, any>) => ([
   {
     name: MicroApp.OBSERVABLE,
-    entry: import.meta.env.VITE_AVAILABILITY_URL,
-    container: '#main',
+    entry: env?.VITE_AVAILABILITY_URL,
     activeRule: '/observable',
   },
   {
     name: MicroApp.CERT,
-    entry: import.meta.env.VITE_CERT_URL,
-    container: '#main',
+    entry: env?.VITE_CERT_URL,
     activeRule: '/cert',
   },
   {
     name: MicroApp.WAF,
-    entry: import.meta.env.VITE_WAF_URL,
-    container: '#main',
+    entry: env?.VITE_WAF_URL,
     activeRule: '/waf',
   },
-]
+])

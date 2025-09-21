@@ -1,7 +1,10 @@
-const sideBar = () => {
-  return (
-    <></>
-  )
-}
+import { defineComponent } from 'vue'
 
-export default sideBar
+export default defineComponent({
+  name: 'Sidebar',
+  setup() {
+    return () => (
+      <></>
+    )
+  }
+})

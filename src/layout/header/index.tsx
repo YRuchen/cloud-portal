@@ -1,11 +1,10 @@
-import styles from './index.module.scss'
+import { defineComponent } from 'vue'
 
-const header = () => {
-  return (
-    <>
-      <div className={styles.container}></div>
-    </>
-  )
-}
-
-export default header
+export default defineComponent({
+  name: 'Header',
+  setup() {
+    return () => (
+      <></>
+    )
+  }
+})
