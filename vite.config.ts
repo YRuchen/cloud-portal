@@ -22,7 +22,16 @@ export default defineConfig(async ({ mode }) => {
       port: Number(loadEnv(mode, process.cwd())?.VITE_PORT),
       open: true,
       cors: true,
-      proxy: generateMicroAppProxy(getMicroAppConfigs(loadEnv(mode, process.cwd()))),
+      // proxy: generateMicroAppProxy(getMicroAppConfigs(loadEnv(mode, process.cwd()))),
+      proxy: {
+      // 代理 /mock 请求到子应用 (4000 端口)
+      '/mock': {
+        target: 'http://localhost:4000',
+        changeOrigin: true,
+        // 如果子应用 mock 路径不需要 /mock 前缀，可以用 rewrite
+        // rewrite: (path) => path.replace(/^\/mock/, '')
+      }
+    }
     },
   })
 })

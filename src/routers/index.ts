@@ -22,5 +22,9 @@ export const basicRoutes: IRouteRecordRaw[] = [
     component: Layout, // TODO: 测试用，后续改回microApp
     // microApp: MicroApp.OBSERVABLE,
   },
+  {
+    path: '/waf/:pathMatch(.*)*',
+    microApp: MicroApp.WAF,
+  },
   notFoundRouter,
 ]
