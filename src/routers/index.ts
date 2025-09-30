@@ -26,5 +26,9 @@ export const basicRoutes: IRouteRecordRaw[] = [
     path: '/waf/:pathMatch(.*)*',
     microApp: MicroApp.WAF,
   },
+  {
+    path: '/cert/:pathMatch(.*)*',
+    microApp: MicroApp.CERT,
+  },
   notFoundRouter,
 ]
