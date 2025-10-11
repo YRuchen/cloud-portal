@@ -42,6 +42,11 @@ export default defineConfig(async ({ mode }) => {
           target: "http://172.31.36.140:11001",
           changeOrigin: true,
         },
+        "/user-proxy": {
+          target: "http://172.31.40.103:8000",
+          changeOrigin: true,
+          rewrite: (path:string) => path.replace(/^\/user-proxy/, ''),
+        },
       },
     },
   };
