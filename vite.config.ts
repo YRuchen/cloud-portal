@@ -7,7 +7,9 @@ import Components from "unplugin-vue-components/vite";
 import { ElementPlusResolver } from "unplugin-vue-components/resolvers";
 
 export default defineConfig(async ({ mode }) => {
+  const env = loadEnv(mode, process.cwd());
   return {
+    base: env.VITE_BASE_PATH || "/cloud/", // 从环境变量读取，如果没有则使用默认值 /cloud/
     plugins: [
       vue(),
       vueJsxPlugin(),
@@ -26,7 +28,7 @@ export default defineConfig(async ({ mode }) => {
     server: {
       // 服务器主机名，如果允许外部访问，可设置为 "0.0.0.0" 也可设置成你的ip地址
       host: "0.0.0.0",
-      port: Number(loadEnv(mode, process.cwd())?.VITE_PORT),
+      port: Number(env?.VITE_PORT),
       open: true,
       cors: true,
       // proxy: generateMicroAppProxy(getMicroAppConfigs(loadEnv(mode, process.cwd()))),
@@ -39,13 +41,13 @@ export default defineConfig(async ({ mode }) => {
           // rewrite: (path) => path.replace(/^\/mock/, '')
         },
         "/apis": {
-          target: "http://172.31.36.140:11001",
+          target: "https://www.dev.wafscloud.com",
           changeOrigin: true,
         },
         "/user-proxy": {
           target: "https://gateway.observe.dev.eks.gainetics.io",
           changeOrigin: true,
-          rewrite: (path:string) => path.replace(/^\/user-proxy/, ''),
+          rewrite: (path: string) => path.replace(/^\/user-proxy/, ""),
         },
       },
     },
