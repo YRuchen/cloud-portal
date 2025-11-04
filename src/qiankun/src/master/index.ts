@@ -67,7 +67,7 @@ export const useMaster = (): IUseMasterRes => {
     generateMicroAppRoutes(routerConfig.basicRoutes);
     return async (app: App) => {
       const router = routerConfig.createRouter({
-        history: routerConfig.createWebHistory(import.meta.env.BASE_URL),
+        history: routerConfig.createWebHistory("/"),
         routes: routerConfig.basicRoutes as RouteRecordRaw[],
       });
       app.use(router);

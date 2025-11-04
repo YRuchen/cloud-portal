@@ -9,7 +9,7 @@ import { ElementPlusResolver } from "unplugin-vue-components/resolvers";
 export default defineConfig(async ({ mode }) => {
   const env = loadEnv(mode, process.cwd());
   return {
-    base: env.VITE_BASE_PATH || "/cloud/", // 从环境变量读取，如果没有则使用默认值 /cloud/
+    base: env.VITE_BASE_PATH,
     plugins: [
       vue(),
       vueJsxPlugin(),
