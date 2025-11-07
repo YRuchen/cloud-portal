@@ -65,7 +65,6 @@ const getReqByProxyModule = ({
   // response interceptor 接口响应拦截
   axiosInstance.interceptors.response.use(
     (response: AxiosResponse): any => {
-      console.log("response", response);
       const resData = response.data as {
         code?: number | string;
         message?: string;
@@ -86,7 +85,7 @@ const getReqByProxyModule = ({
         return Promise.reject(new Error(resData.message || "登录已过期"));
       }
 
-       if (resData.code && resData.code !== 200) {
+      if (resData.code && resData.code !== 200) {
         // 检查是否是忘记密码接口且code为10010001
         const isForgetPassword =
           response.config.url.includes("/username/forget");
