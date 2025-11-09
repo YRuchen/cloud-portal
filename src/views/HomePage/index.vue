@@ -4,7 +4,6 @@
     <div class="top-nav">
       <div class="nav-tab active">概览</div>
     </div>
-
     <!-- 主要内容区域 -->
     <div class="main-content">
       <!-- 第一行 -->
@@ -13,7 +12,16 @@
           <div class="card-header">
             <h3 class="card-title">最近访问</h3>
           </div>
-          <div class="card-content">
+          <template v-if="historyList.length > 0">
+            <div
+              class="product-content"
+              v-for="value in historyList"
+              :key="value"
+            >
+              {{ value }}
+            </div>
+          </template>
+          <div v-else class="card-content">
             <div class="no-data">暂无数据</div>
           </div>
         </el-card>
@@ -29,25 +37,26 @@
             <div class="account-info">
               <div class="account-avatar">{{ userInitial }}</div>
               <div class="account-details">
-                <div class="account-badge">主账号</div>
                 <div class="account-name">{{ userInfo.username }}</div>
                 <div class="account-id">ID: {{ userOrg.userId }}</div>
-                <div class="verification-status">
+                <div class="account-badge">
+                  {{ userInfo.accountType === "MASTER" ? "主账号" : "子账号" }}
+                </div>
+                <!-- <div class="verification-status">
                   <span class="check-icon">✓</span>
                   <span>已实名</span>
-                </div>
+                </div> -->
               </div>
             </div>
           </div>
         </el-card>
       </div>
-
       <!-- 第二行 -->
-      <div class="content-row">
-        <el-card class="content-card service-card">
+      <div class="content-second-row">
+        <el-card class="content-card service-card" v-loading="loading">
           <div
             v-for="service in serviceList"
-            :key="service.id"
+            :key="service.product"
             class="service-card-content"
           >
             <div class="card-header">
@@ -55,23 +64,7 @@
             </div>
             <div class="card-content">
               <div class="service-description">
-                <!-- 有描述文本的显示描述 -->
-                <template v-if="service.description">
-                  {{ service.description }}
-                </template>
-                <!-- 有特性列表的显示列表 -->
-                <template
-                  v-else-if="service.features && service.features.length"
-                >
-                  <ul class="service-features">
-                    <li
-                      v-for="(feature, index) in service.features"
-                      :key="index"
-                    >
-                      {{ feature }}
-                    </li>
-                  </ul>
-                </template>
+                {{ service.desc }}
               </div>
               <el-button
                 type="primary"
@@ -79,13 +72,16 @@
                 @click="handleOpenService(service)"
                 :loading="service.loading"
               >
-                {{ service.isOpen ? "立即使用" : "开通" }}
+                {{
+                  service.status === "PRODUCT_STATUS_ACTIVE"
+                    ? "立即使用"
+                    : "开通"
+                }}
               </el-button>
             </div>
           </div>
         </el-card>
-
-        <el-card class="content-card access-control">
+        <!-- <el-card class="content-card access-control">
           <div class="card-header">
             <h3 class="card-title">访问控制</h3>
             <span class="access-control-link" @click="goToAccessControl"
@@ -111,7 +107,7 @@
               </div>
             </div>
           </div>
-        </el-card>
+        </el-card> -->
       </div>
     </div>
     <!-- 开通指引弹窗 -->
@@ -124,7 +120,7 @@
       <div class="guide-content">
         <p>
           感谢您对【{{
-            serviceName
+            currentService?.title
           }}】的关注！根据平台规范，使用本产品需先完成企业实名认证。请您联系我们的销售代表，提交企业认证资料。认证通过后，销售将第一时间为您开通产品并交付账户。
         </p>
       </div>
@@ -132,7 +128,11 @@
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="handleCancel">取消</el-button>
-          <el-button type="primary" @click="handleContactSales">
+          <el-button
+            type="primary"
+            @click="handleContactSales"
+            :loading="loadingSales"
+          >
             联系销售
           </el-button>
         </span>
@@ -142,60 +142,26 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, toRaw } from "vue";
+import { ref, computed, toRaw, onMounted } from "vue";
+import { useRouter } from "vue-router";
 import { useUserStore } from "@/store/modules/user";
 import { ElMessage } from "element-plus";
 import "element-plus/theme-chalk/el-message.css";
+import {
+  getCloudProductsApi,
+  openCloudProductsApi,
+  inquiriesSalesApi,
+} from "@/api/home/index";
 
 const userStore = useUserStore();
+const router = useRouter();
 const dialogVisible = ref(false);
-const serviceName = ref("");
-// 服务数据数组
-const serviceList = ref([
-  {
-    id: 1,
-    title: "多云CDN",
-    description:
-      "多云CDN提供内容分发、流量调度、统一运维，一站式管理流量接入、分发、加速、监控、诊断，提升管理效率，优化网站性能，提供优质用户体验。",
-    features: [],
-    serviceType: "CDN",
-    isOpen: false,
-    loading: false,
-  },
-  {
-    id: 2,
-    title: "Web应用防火墙",
-    description:
-      "Web应用防火墙（WAF）为Web网站提供一站式应用安全解决方案，包括漏洞防护、访问控制、BOT管理等。",
-    features: [],
-    serviceType: "WAF",
-    isOpen: false,
-    loading: false,
-  },
-  {
-    id: 3,
-    title: "DDos防护",
-    description:
-      "依托海量防护带宽、多维防护算法、高效清洗系统，为游戏、互联网+、金融等易受DDoS攻击的行业用户提供专业防护服务，保障业务连续性。",
-    features: [],
-    serviceType: "DDOS",
-    isOpen: false,
-    loading: false,
-  },
-  {
-    id: 4,
-    title: "云拨测",
-    description: "",
-    features: [
-      "从用户位置发起访问测试",
-      "主动探测，先于用户感知故障",
-      "开箱即用，管理用户体验，评估网络服务",
-    ],
-    serviceType: "CLOUD_TEST",
-    isOpen: false,
-    loading: false,
-  },
-]);
+const currentService = ref<ServiceItem | null>(null);
+
+// 产品数据数组
+const serviceList = ref<ServiceItem[]>([]);
+const loading = ref(false);
+const loadingSales = ref(false);
 
 // 用户信息
 const userInfo = computed(() => userStore.userInfo);
@@ -205,41 +171,101 @@ const userInitial = computed(() => {
   const username = userInfo.value.username;
   return username.charAt(0).toUpperCase();
 });
-const goToAccountManagement = () => {
-  console.log("跳转到账号管理");
-  // router.push("/account-management");
+// 获取浏览历史（改为响应式）
+const historyList = ref<string[]>([]);
+interface ServiceItem {
+  product: string;
+  status: string;
+  isReady: boolean;
+  title: string;
+  desc: string;
+  loading: boolean;
+}
+onMounted(() => {
+  getCloudProductsData();
+  loadHistory();
+});
+const getCloudProductsData = async () => {
+  try {
+    loading.value = true;
+    const res = await getCloudProductsApi();
+    serviceList.value = res.data.list;
+  } finally {
+    loading.value = false;
+  }
 };
-
+const goToAccountManagement = () => {
+  router.push("/account/basic-info");
+};
+const goToPage = (path: string) => {
+  router.push(path);
+};
 const goToAccessControl = () => {
   console.log("跳转到访问控制");
-  // router.push("/access-control");
 };
-const handleOpenService = (service: any) => {
+// 初始化历史
+const loadHistory = () => {
+  const history = localStorage.getItem("recentlyProducts");
+  historyList.value = history ? JSON.parse(history) : [];
+};
+const handleOpenService = async (service: any) => {
   const rawService = toRaw(service);
-  serviceName.value = rawService.title;
-
-  if (rawService.serviceType === "CDN") {
+  currentService.value = rawService;
+  if (rawService.status === "PRODUCT_STATUS_ACTIVE") {
+    let history = getHistoryFromLocal();
+    const productTitle = rawService.title;
+    // 去重
+    history = history.filter((item: string) => item !== productTitle);
+    history.unshift(productTitle);
+    // 保存到 localStorage
+    localStorage.setItem("recentlyProducts", JSON.stringify(history));
+    // 同步更新响应式变量
+    historyList.value = history;
+    switch (rawService.product) {
+      case "CLOUD_PRODUCT_WAF":
+        goToPage("/app/waf");
+        break;
+    }
+  } else if (rawService.isReady) {
     const serviceIndex = serviceList.value.findIndex(
-      (item) => item.title === rawService.title
+      (item) => item.product === rawService.product
     );
     if (serviceIndex !== -1 && serviceList.value[serviceIndex]) {
-      serviceList.value[serviceIndex].loading = true;
-
-      setTimeout(() => {
-        if (serviceList.value[serviceIndex]) {
-          serviceList.value[serviceIndex].loading = false;
-          serviceList.value[serviceIndex].isOpen = true;
-        }
-      }, 1000);
+      try {
+        serviceList.value[serviceIndex].loading = true;
+        await openCloudProductsApi({ product: rawService.product });
+        ElMessage.success("开通成功");
+        getCloudProductsData();
+      } finally {
+        setTimeout(() => {
+          if (serviceList.value[serviceIndex]) {
+            serviceList.value[serviceIndex].loading = false;
+          }
+        }, 1000);
+      }
     }
+  } else {
+    dialogVisible.value = true;
+  }
+};
+const getHistoryFromLocal = () => {
+  const history = localStorage.getItem("recentlyProducts");
+  return history ? JSON.parse(history) : [];
+};
+// 联系销售
+const handleContactSales = async () => {
+  if (!currentService.value) {
+    ElMessage.error("未选择产品");
     return;
   }
-  dialogVisible.value = true;
-};
-
-const handleContactSales = () => {
-  dialogVisible.value = false;
-  ElMessage.success("我们将在24小时内与您取得联系，请耐心等候");
+  try {
+    loadingSales.value = true;
+    await inquiriesSalesApi({ product: currentService.value.product });
+    ElMessage.success("我们将在24小时内与您取得联系，请耐心等候");
+    dialogVisible.value = false;
+  } finally {
+    loadingSales.value = false;
+  }
 };
 
 const handleCancel = () => {
@@ -255,7 +281,9 @@ const handleCancel = () => {
 .home-container {
   padding: 0;
   background-color: #f5f7fa;
-  min-height: 100vh;
+  min-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
 }
 
 .top-nav {
@@ -281,6 +309,13 @@ const handleCancel = () => {
 
 .main-content {
   padding: 24px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  .content-second-row {
+    flex: 1;
+    display: flex;
+  }
 }
 
 .content-row {
@@ -338,6 +373,19 @@ const handleCancel = () => {
       color: #999;
       font-size: 14px;
       padding: 20px 0;
+    }
+  }
+  .product-content {
+    padding: 8px 12px;
+    box-sizing: border-box;
+    border: 1px solid rgba(234, 237, 241, 0.8);
+    border-radius: 4px;
+    margin-right: 8px;
+    cursor: pointer;
+    display: inline-block;
+    &:hover {
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      color: #1664ff;
     }
   }
 }
@@ -406,14 +454,15 @@ const handleCancel = () => {
 
 // 服务卡片
 .service-card {
+  flex: 1;
   .service-card-content {
-    width: 48%;
+    width: 23%;
     margin: 1%;
     display: inline-block;
     background: #f5f5f5;
     border-radius: 8px;
     padding: 15px;
-    height: 200px;
+    height: 230px;
     vertical-align: top;
     position: relative;
     .service-description {
@@ -513,6 +562,14 @@ const handleCancel = () => {
 }
 
 // 响应式设计
+@media (max-width: 1000px) {
+  .service-card {
+    .service-card-content {
+      width: 48%;
+      height: 200px;
+    }
+  }
+}
 @media (max-width: 768px) {
   .main-content {
     padding: 16px;
@@ -521,6 +578,12 @@ const handleCancel = () => {
   .content-row {
     grid-template-columns: 1fr !important;
     gap: 12px;
+  }
+  .service-card {
+    .service-card-content {
+      width: 48%;
+      height: 220px;
+    }
   }
 }
 </style>

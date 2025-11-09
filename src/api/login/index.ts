@@ -13,7 +13,9 @@ const userAxios = getReqByProxyModule({ proxyModule: PROXY.USER });
 // 用户登录接口
 export const loginApi = (
   data: LoginParams
-): Promise<ApiResponse<{ token: string; userId: string }>> => {
+): Promise<
+  ApiResponse<{ token: string; userId: string; accountType: string }>
+> => {
   return userAxios.post("/api/v1/iam/login", data);
 };
 
@@ -59,4 +61,11 @@ export const logoutApi = (): Promise<ApiResponse<{}>> => {
 // 用户修改密码
 export const pwdChangeApi = (data: any): Promise<ApiResponse<{}>> => {
   return userAxios.patch("/api/v1/iam/pwd/change", data);
+};
+
+// 获取用户信息
+export const getUserInfoApi = (
+  userId: string
+): Promise<ApiResponse<{ email: string }>> => {
+  return userAxios.get(`/api/v1/iam/info/${userId}`);
 };
