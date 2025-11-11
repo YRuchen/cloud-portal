@@ -5,7 +5,6 @@ import axios, {
 } from "axios";
 import { ElMessage } from "element-plus";
 import qs from "qs";
-import { errorCodeType } from "../api/errorCodeType";
 import { PROXY } from "./constants";
 import { filterEmptyParams } from "./utils.ts";
 import { getToken, removeToken } from "@/utils/auth";
@@ -98,7 +97,6 @@ const getReqByProxyModule = ({
     },
     async (error: AxiosError) => {
       const status = error.response?.status || 500;
-      const message = errorCodeType(status);
 
       if (status === 401 || status === 403) {
         const UserStore = useUserStore();
