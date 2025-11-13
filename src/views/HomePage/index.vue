@@ -68,7 +68,10 @@
               </div>
               <el-button
                 type="primary"
-                class="activate-button"
+                :class="{
+                  'activate-button': true,
+                  'used-button': service.status === 'PRODUCT_STATUS_ACTIVE',
+                }"
                 @click="handleOpenService(service)"
                 :loading="service.loading"
               >
@@ -152,7 +155,6 @@ import {
   openCloudProductsApi,
   inquiriesSalesApi,
 } from "@/api/home/index";
-
 const userStore = useUserStore();
 const router = useRouter();
 const dialogVisible = ref(false);
@@ -495,6 +497,15 @@ const handleCancel = () => {
     &:hover {
       background: #0e4dcc;
       border-color: #0e4dcc;
+    }
+  }
+  .used-button {
+    background: #ffffff;
+    color: #333;
+    border-color: #ffffff;
+    &:hover {
+      background: #ffffff;
+      border-color: #ffffff;
     }
   }
 }
