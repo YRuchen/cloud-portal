@@ -5,7 +5,7 @@ import axios, {
 } from "axios";
 import { ElMessage } from "element-plus";
 import qs from "qs";
-import { errorCodeType } from "../api/errorCodeType";
+// import { errorCodeType } from "../api/errorCodeType";
 import { PROXY } from "./constants";
 import { filterEmptyParams } from "./utils.ts";
 import { getToken, removeToken } from "@/utils/auth";
