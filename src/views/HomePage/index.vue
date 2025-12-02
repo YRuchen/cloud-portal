@@ -228,7 +228,7 @@ const loadHistory = () => {
 const handleOpenService = async (service: any) => {
   const rawService = toRaw(service);
   if (rawService.product === 5) {
-    goToPage("/domain-shield");
+    goToPage("/domain-shield/");
     return;
   }
   currentService.value = rawService;
@@ -274,7 +274,7 @@ const handleOpenService = async (service: any) => {
         goToPage("/app/waf");
         break;
       case 5:
-        goToPage("/domain-shield");
+        goToPage("/domain-shield/");
         break;
     }
   } else if (rawService.isReady) {
@@ -345,7 +345,7 @@ const goToProduct = (service: any) => {
       goToPage("/app/cert");
       break;
       case 5:
-        goToPage("/domain-shield");
+        goToPage("/domain-shield/");
         break;
   }
 };
