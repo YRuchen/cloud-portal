@@ -270,7 +270,7 @@ const handleOpenService = async (service: any) => {
         goToPage("/app/waf");
         break;
       case 5:
-        goToPage("/app/domain");
+        goToPage("/domain-shield");
         break;
     }
   } else if (rawService.isReady) {
@@ -340,9 +340,9 @@ const goToProduct = (service: any) => {
     case "CLOUD_PRODUCT_CERT":
       goToPage("/app/cert");
       break;
-    case 5:
-      goToPage("/app/domain");
-      break;
+      case 5:
+        goToPage("/domain-shield");
+        break;
   }
 };
 const getHistoryFromLocal = () => {

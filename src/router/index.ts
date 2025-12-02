@@ -78,6 +78,10 @@ export const basicRoutes: IRouteRecordRaw[] = [
         microApp: MicroApp.CONSOLE,
       },
       {
+        path: "/domain-shield/:any(.*)?",
+        microApp: MicroApp.DOMAIN,
+      },
+      {
         path: "/app/domain/:any(.*)?",
         microApp: MicroApp.DOMAIN,
       },

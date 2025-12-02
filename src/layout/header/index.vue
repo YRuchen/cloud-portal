@@ -288,7 +288,7 @@ const handleService = async (service: any) => {
       goToPage("/app/cert");
       break;
     case 5:
-      goToPage("/app/domain");
+      goToPage("/domain-shield");
       break;
   }
 };
