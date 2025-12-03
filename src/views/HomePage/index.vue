@@ -227,10 +227,6 @@ const loadHistory = () => {
 };
 const handleOpenService = async (service: any) => {
   const rawService = toRaw(service);
-  if (rawService.product === 5) {
-    goToPage("/domain-shield/");
-    return;
-  }
   currentService.value = rawService;
   if (rawService.status === "PRODUCT_STATUS_ACTIVE") {
     let history = getHistoryFromLocal();
