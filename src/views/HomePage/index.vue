@@ -340,9 +340,9 @@ const goToProduct = (service: any) => {
     case "CLOUD_PRODUCT_CERT":
       goToPage("/app/cert");
       break;
-      case 'CLOUD_PRODUCT_DNPS':
-        goToPage("/domain-shield/");
-        break;
+    case 'CLOUD_PRODUCT_DNPS':
+      goToPage("/domain-shield/");
+      break;
   }
 };
 const getHistoryFromLocal = () => {
