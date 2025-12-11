@@ -287,9 +287,9 @@ const handleService = async (service: any) => {
     case "CLOUD_PRODUCT_CERT":
       goToPage("/app/cert");
       break;
-      case 5:
-        goToPage("/domain-shield/");
-        break;
+    case 'CLOUD_PRODUCT_DNPS':
+      goToPage("/domain-shield/");
+      break;
   }
 };
 const toggleDrawer = () => {
