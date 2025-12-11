@@ -267,7 +267,7 @@ const handleService = async (service: any) => {
     case "CLOUD_PRODUCT_CERT":
       icon = "fa-solid fa-file-shield";
       break;
-    case 5:
+    case 'CLOUD_PRODUCT_DNPS':
       icon = "fa-solid fa-shield-halved";
       break;
   }
