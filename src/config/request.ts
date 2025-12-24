@@ -6,7 +6,6 @@ import axios, {
 import { ElMessage } from "element-plus";
 import qs from "qs";
 // import { errorCodeType } from "../api/errorCodeType";
-import { PROXY } from "./constants";
 import { filterEmptyParams } from "./utils.ts";
 import { getToken, removeToken } from "@/utils/auth";
 
@@ -20,7 +19,7 @@ function getRouter() {
 const getReqByProxyModule = ({
   proxyModule,
 }: {
-  proxyModule: keyof typeof PROXY;
+  proxyModule: string; // API地址字符串，例如 "https://www.dev.wafscloud.com"
 }): AxiosInstance => {
   // 创建axios实例 进行基本参数配置
   const axiosInstance = axios.create({
