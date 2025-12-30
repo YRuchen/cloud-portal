@@ -11,12 +11,12 @@
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.2",
-    "@fortawesome/fontawesome-free": "^7.1.0",
     "@types/qs": "^6.14.0",
     "@vitejs/plugin-vue-jsx": "^5.1.1",
     "axios": "^1.12.2",
     "element-plus": "^2.11.4",
     "jwt-decode": "^4.0.0",
+    "material-symbols": "^0.40.2",
     "pinia": "^3.0.3",
     "pinia-plugin-persistedstate": "^4.5.0",
     "qiankun": "^2.10.16",
