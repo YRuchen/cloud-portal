@@ -166,6 +166,16 @@
             证书中心
           </li>
           <li
+            @click="
+              handleService({
+                title: '监控告警',
+                product: 'CLOUD_PRODUCT_ALERT',
+              })
+            "
+          >
+            监控告警
+          </li>
+          <li
             v-for="service in serviceList"
             :key="service.product"
             @click="handleService(service)"
@@ -268,6 +278,9 @@ const handleService = async (service: any) => {
     case "CLOUD_PRODUCT_DNPS":
       icon = "fa-solid fa-shield-halved";
       break;
+    case "CLOUD_PRODUCT_ALERT":
+      icon = "fa-solid fa-shield-halved";
+      break;
   }
 
   // 添加到开头并限制最多8个
@@ -287,6 +300,9 @@ const handleService = async (service: any) => {
       break;
     case "CLOUD_PRODUCT_DNPS":
       goToPage("/app/domain-shield/");
+      break;
+    case "CLOUD_PRODUCT_ALERT":
+      goToPage("/app/alert");
       break;
   }
 };

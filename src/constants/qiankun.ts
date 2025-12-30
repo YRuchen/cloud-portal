@@ -10,6 +10,8 @@ export enum MicroApp {
   CONSOLE = "CONSOLE",
   /** 域名防护 */
   DOMAIN = "DOMAIN",
+  // 监控告警
+  ALERT = "ALERT",
 }
 
 /** 子应用配置map */
@@ -51,12 +53,24 @@ export const getMicroAppConfigs = (env: Record<string, any>) => [
         return false;
       }
       // 只匹配 /app/domain-shield 或 /app/domain 开头的路径
-      return pathname.startsWith("/app/domain-shield") || pathname.startsWith("/app/domain");
+      return (
+        pathname.startsWith("/app/domain-shield") ||
+        pathname.startsWith("/app/domain")
+      );
     },
     // 启用样式隔离
     sandbox: {
       strictStyleIsolation: true, // 样式严格隔离
       experimentalStyleIsolation: true, // 实验性 shadow DOM
+    },
+  },
+  {
+    name: MicroApp.ALERT,
+    entry: env?.VITE_ALERT_URL,
+    activeRule: "/app/alert",
+    sandbox: {
+      strictStyleIsolation: true,
+      experimentalStyleIsolation: true,
     },
   },
 ];
