@@ -142,7 +142,9 @@
         </el-dropdown>
       </template>
     </div>
-    <!-- 左侧抽屉菜单 -->
+  </header>
+  <!-- 左侧抽屉菜单 - 使用 Teleport 传送到 body，避免受 header sticky 影响 -->
+  <Teleport to="body">
     <el-drawer
       v-model="drawerVisible"
       direction="ltr"
@@ -185,7 +187,7 @@
         </ul>
       </div>
     </el-drawer>
-  </header>
+  </Teleport>
 </template>
 
 <script setup lang="ts">
@@ -541,7 +543,6 @@ const goToPage = (path: string) => {
   }
 }
 .drawer-content {
-  background: #f6f8fa;
   -webkit-box-sizing: border-box;
   box-sizing: border-box;
   color: #41464f;
