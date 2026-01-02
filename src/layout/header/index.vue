@@ -1,5 +1,5 @@
 <template>
-  <header class="vce-header">
+  <header class="vce-header" :class="{ 'is-scrolled': isScrolled }">
     <div class="vce-header-left">
       <!-- 左侧菜单图标 -->
       <div
@@ -189,7 +189,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, toRaw } from "vue";
+import { ref, computed, onMounted, onUnmounted, toRaw } from "vue";
 import { useRouter } from "vue-router";
 import { Grid, HomeFilled } from "@element-plus/icons-vue";
 import { useUserStore } from "@/store/modules/user";
@@ -205,6 +205,7 @@ const userStore = useUserStore();
 // const searchText = ref("");
 const drawerVisible = ref(false);
 const loading = ref(false);
+const isScrolled = ref(false);
 
 // 登录状态
 const isLoggedIn = computed(() => {
@@ -237,8 +238,22 @@ const userInitial = computed(() => {
 
 // 认证状态（模拟数据，实际应该从后端获取）
 // const isVerified = ref(true); // 可以根据实际需求调整
+
+// 滚动监听
+const handleScroll = () => {
+  const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop;
+  isScrolled.value = scrollTop > 49;
+};
+
 onMounted(() => {
   getCloudProductsData();
+  window.addEventListener('scroll', handleScroll);
+  // 初始化检查滚动位置
+  handleScroll();
+});
+
+onUnmounted(() => {
+  window.removeEventListener('scroll', handleScroll);
 });
 // 获取产品列表
 const getCloudProductsData = async () => {
@@ -388,6 +403,18 @@ const goToPage = (path: string) => {
   top: 0;
   color: #1d2129;
   font-size: 14px;
+  transition: background-color 0.3s ease, box-shadow 0.3s ease;
+
+  &.is-scrolled {
+    --bg-color: rgba(255, 255, 255, 0.85);
+    background: var(--bg-color);
+    background-image: radial-gradient(transparent 1px, var(--bg-color) 1px);
+    background-size: 4px 4px;
+    backdrop-filter: saturate(50%) blur(4px);
+    -webkit-backdrop-filter: saturate(50%) blur(4px);
+    box-shadow: 0 4px 12px rgba(0, 125, 255, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+  }
 
   .vce-header-left {
     display: flex;
