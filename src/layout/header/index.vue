@@ -166,6 +166,16 @@
             证书中心
           </li>
           <li
+            @click="
+              handleService({
+                title: '监控告警',
+                product: 'CLOUD_PRODUCT_ALERT',
+              })
+            "
+          >
+            监控告警
+          </li>
+          <li
             v-for="service in serviceList"
             :key="service.product"
             @click="handleService(service)"
@@ -251,22 +261,25 @@ const handleService = async (service: any) => {
   let icon = "";
   switch (rawService.product) {
     case "CLOUD_PRODUCT_WAF":
-      icon = "fa-solid fa-table-cells-column-lock";
+      icon = "network_locked";
       break;
     case "CLOUD_PRODUCT_CDN":
-      icon = "fa-solid fa-diagram-project";
+      icon = "graph_7";
       break;
     case "CLOUD_PRODUCT_DDOS":
-      icon = "fa-solid fa-user-shield";
+      icon = "person_shield";
       break;
     case "CLOUD_PRODUCT_PROBE":
-      icon = "fa-solid fa-cloud-arrow-up";
+      icon = "cloud_upload";
       break;
     case "CLOUD_PRODUCT_CERT":
-      icon = "fa-solid fa-file-shield";
+      icon = "cards_stack";
       break;
     case "CLOUD_PRODUCT_DNPS":
-      icon = "fa-solid fa-shield-halved";
+      icon = "vpn_lock_2";
+      break;
+    case "CLOUD_PRODUCT_ALERT":
+      icon = "e911_emergency";
       break;
   }
 
@@ -287,6 +300,9 @@ const handleService = async (service: any) => {
       break;
     case "CLOUD_PRODUCT_DNPS":
       goToPage("/app/domain-shield/");
+      break;
+    case "CLOUD_PRODUCT_ALERT":
+      goToPage("/app/alert");
       break;
   }
 };
