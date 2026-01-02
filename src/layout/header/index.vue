@@ -380,11 +380,12 @@ const goToPage = (path: string) => {
   justify-content: space-between;
   height: 48px;
   padding: 0 20px 0 0;
-  background: #ffffff;
+  background: #BFDEFF;
   box-sizing: border-box;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
   z-index: 100;
-  position: relative;
+  position: sticky;
+  top: 0;
   color: #1d2129;
   font-size: 14px;
 
